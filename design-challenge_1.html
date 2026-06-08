@@ -1,0 +1,1363 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>craigslist — Smart Reach</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --purple: #6B21A8;
+  --purple-dk: #581C87;
+  --purple-lt: #F5F3FF;
+  --purple-mid: #7C3AED;
+  --ink: #111827;
+  --sub: #374151;
+  --muted: #6B7280;
+  --border: #E5E7EB;
+  --border-lt: #F3F4F6;
+  --white: #FFFFFF;
+  --surface: #F9FAFB;
+  --ai: #4F46E5;
+  --ai-lt: #EEF2FF;
+  --ai-bdr: #C7D2FE;
+  --green: #065F46;
+  --green-lt: #ECFDF5;
+  --green-bdr: #6EE7B7;
+  --sh: 0 1px 3px rgba(0,0,0,.08);
+  --sh2: 0 4px 20px rgba(0,0,0,.10);
+  --sh3: 0 16px 48px rgba(0,0,0,.16);
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+html,body{height:100%;font-family:'DM Sans',sans-serif;color:var(--ink);background:#fff;}
+body{overflow:hidden;}
+
+/* ── SHELL ── */
+.shell{display:flex;flex-direction:column;height:100vh;}
+.screen{display:none;width:100%;height:100vh;overflow-y:auto;background:#fff;}
+.screen.active{display:block;animation:fadeIn .22s ease;}
+@keyframes fadeIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+
+/* ── NAV ── */
+.nav{
+  background:#fff;border-bottom:1px solid var(--border);
+  height:58px;padding:0 28px;display:flex;align-items:center;gap:20px;
+  position:sticky;top:0;z-index:50;
+}
+.logo{display:flex;align-items:center;gap:8px;cursor:pointer;}
+.logo-icon{font-size:22px;color:var(--purple);}
+.logo-text{font-family:'Syne',sans-serif;font-size:21px;font-weight:700;color:var(--ink);letter-spacing:-.02em;}
+.nav-links{display:flex;gap:2px;}
+.nav-link{font-size:13px;font-weight:500;color:var(--muted);padding:6px 12px;border-radius:6px;cursor:pointer;border:none;background:transparent;font-family:'DM Sans',sans-serif;transition:all .12s;}
+.nav-link:hover{background:var(--surface);color:var(--ink);}
+.nav-link.active{background:var(--purple-lt);color:var(--purple);}
+.nav-right{margin-left:auto;display:flex;align-items:center;gap:10px;}
+.nav-btn{padding:7px 16px;border-radius:8px;font-size:13px;font-weight:500;font-family:'DM Sans',sans-serif;cursor:pointer;border:1px solid var(--border);background:#fff;color:var(--sub);transition:all .12s;}
+.nav-btn:hover{border-color:var(--ink);color:var(--ink);}
+.nav-btn.primary{background:var(--purple);border-color:var(--purple);color:#fff;}
+.nav-btn.primary:hover{background:var(--purple-dk);}
+
+/* ═══════════════════════════════
+   SCREEN 1 — HOME
+═══════════════════════════════ */
+.home-body{padding:60px 28px 48px;max-width:760px;margin:0 auto;text-align:center;}
+.home-logo-wrap{margin-bottom:40px;}
+.home-logo-row{display:flex;align-items:center;justify-content:center;gap:12px;margin-bottom:8px;}
+.home-peace{font-size:48px;color:var(--purple);}
+.home-wordmark{font-family:'Syne',sans-serif;font-size:48px;font-weight:700;color:var(--ink);letter-spacing:-.02em;}
+.home-tagline{font-size:14px;color:var(--muted);}
+
+/* Search bar */
+.search-bar{
+  display:flex;align-items:center;background:#fff;
+  border:1.5px solid var(--border);border-radius:12px;
+  box-shadow:var(--sh2);overflow:visible;position:relative;margin-bottom:24px;
+  transition:border-color .2s,box-shadow .2s;
+}
+.search-bar:focus-within{border-color:var(--purple-mid);box-shadow:0 0 0 3px rgba(124,58,237,.1);}
+.sb-query{flex:1;display:flex;align-items:center;gap:10px;padding:0 18px;height:54px;min-width:0;border-right:1px solid var(--border);}
+.sb-q-icon{color:var(--muted);flex-shrink:0;}
+.sb-q-input{flex:1;border:none;outline:none;font-family:'DM Sans',sans-serif;font-size:15px;color:var(--ink);background:transparent;}
+.sb-q-input::placeholder{color:var(--muted);}
+.sb-loc-btn{
+  display:flex;align-items:center;gap:8px;padding:0 16px;height:54px;
+  cursor:pointer;border:none;background:transparent;font-family:'DM Sans',sans-serif;
+  border-right:1px solid var(--border);flex-shrink:0;min-width:170px;
+  transition:background .12s;position:relative;
+}
+.sb-loc-btn:hover,.sb-loc-btn.open{background:var(--surface);}
+.sb-loc-pin{color:var(--purple);}
+.sb-loc-text{font-size:14px;font-weight:500;color:var(--ink);flex:1;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.sb-loc-caret{font-size:10px;color:var(--muted);transition:transform .2s;}
+.sb-loc-btn.open .sb-loc-caret{transform:rotate(180deg);}
+.sb-go{height:54px;padding:0 26px;background:var(--purple);color:#fff;border:none;border-radius:0 11px 11px 0;font-family:'DM Sans',sans-serif;font-size:15px;font-weight:600;cursor:pointer;flex-shrink:0;transition:background .12s;}
+.sb-go:hover{background:var(--purple-dk);}
+
+/* Location dropdown */
+.loc-drop{
+  position:absolute;top:calc(100% + 6px);right:60px;width:300px;
+  background:#fff;border:1px solid var(--border);border-radius:12px;
+  box-shadow:var(--sh3);z-index:300;overflow:hidden;display:none;
+}
+.loc-drop.open{display:block;}
+.ld-hdr{padding:10px 14px 5px;font-family:'DM Mono',monospace;font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);}
+.ld-opt{display:flex;align-items:center;gap:10px;padding:10px 14px;font-size:13.5px;cursor:pointer;transition:background .1s;border-top:1px solid var(--border-lt);}
+.ld-opt:hover{background:var(--surface);}
+.ld-opt.active{background:var(--purple-lt);color:var(--purple);font-weight:500;}
+.ld-opt-sub{font-size:11px;color:var(--muted);margin-left:auto;font-family:'DM Mono',monospace;}
+
+/* Category pills */
+.cats-section{text-align:left;}
+.cats-label{font-size:13px;color:var(--muted);margin-bottom:12px;}
+.cats-pills{display:flex;gap:8px;flex-wrap:wrap;}
+.cat-pill{display:flex;align-items:center;gap:7px;padding:9px 16px;border-radius:8px;border:1px solid var(--border);background:#fff;color:var(--sub);font-size:14px;font-weight:500;cursor:pointer;transition:all .12s;box-shadow:var(--sh);user-select:none;}
+.cat-pill svg{flex-shrink:0;color:var(--muted);}
+.cat-pill:hover{border-color:var(--ink);color:var(--ink);}
+.cat-pill.open{border-color:var(--purple-mid);color:var(--purple);background:var(--purple-lt);}
+.cat-pill.open svg{color:var(--purple);}
+.cp-caret{font-size:10px;color:var(--muted);display:inline-block;transition:transform .2s;}
+.cat-pill.open .cp-caret{transform:rotate(180deg);}
+
+/* Cat dropdowns (fixed, positioned by JS) */
+.cat-drop{display:none;position:fixed;background:#fff;border:1px solid var(--border);border-radius:10px;box-shadow:var(--sh3);z-index:1000;padding:14px 18px;}
+.cat-drop.open{display:flex;gap:20px;}
+.cd-col{display:flex;flex-direction:column;gap:0;min-width:140px;}
+.cd-item{display:block;font-size:13.5px;color:var(--purple);padding:5px 8px;border-radius:5px;cursor:pointer;text-decoration:none;white-space:nowrap;transition:background .1s;font-family:'DM Sans',sans-serif;}
+.cd-item:hover{background:var(--purple-lt);}
+
+/* ═══════════════════════════════
+   SCREEN 2 — RESULTS
+═══════════════════════════════ */
+.results-wrap{display:flex;flex-direction:column;height:100vh;width:100%;}
+
+/* Compact nav for results */
+.res-nav{
+  background:#fff;border-bottom:1px solid var(--border);
+  padding:10px 24px;display:flex;align-items:center;gap:12px;
+  position:sticky;top:0;z-index:50;
+}
+.res-logo{display:flex;align-items:center;gap:7px;cursor:pointer;flex-shrink:0;}
+.res-logo-icon{font-size:18px;color:var(--purple);}
+.res-logo-text{font-family:'Syne',sans-serif;font-size:17px;font-weight:700;color:var(--ink);letter-spacing:-.02em;}
+
+/* Compact search pill */
+.res-search-pill{
+  flex:1;max-width:540px;display:flex;align-items:center;
+  background:#fff;border:1.5px solid var(--border);border-radius:10px;
+  height:42px;overflow:visible;transition:border-color .15s;position:relative;
+}
+.res-search-pill:focus-within{border-color:var(--purple-mid);}
+.rsp-q{flex:1;display:flex;align-items:center;gap:8px;padding:0 14px;border-right:1px solid var(--border);}
+.rsp-q svg{color:var(--muted);flex-shrink:0;}
+.rsp-q input{flex:1;border:none;outline:none;font-family:'DM Sans',sans-serif;font-size:14px;color:var(--ink);}
+.rsp-loc{
+  display:flex;align-items:center;gap:6px;padding:0 12px;cursor:pointer;
+  height:100%;border-right:1px solid var(--border);flex-shrink:0;
+  transition:background .12s;min-width:130px;position:relative;
+}
+.rsp-loc:hover,.rsp-loc.open{background:var(--surface);}
+.rsp-loc svg{color:var(--purple);flex-shrink:0;}
+.rsp-loc-text{font-size:13px;font-weight:500;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:140px;}
+.rsp-loc-caret{font-size:9px;color:var(--muted);transition:transform .2s;}
+.rsp-loc.open .rsp-loc-caret{transform:rotate(180deg);}
+
+.rsp-go{height:42px;padding:0 18px;background:var(--purple);color:#fff;border:none;border-radius:0 9px 9px 0;font-family:'DM Sans',sans-serif;font-size:13px;font-weight:600;cursor:pointer;flex-shrink:0;}
+.rsp-go:hover{background:var(--purple-dk);}
+
+/* Location modal trigger dropdown */
+.loc-modal-drop{
+  position:absolute;top:calc(100% + 6px);left:0;
+  background:#fff;border:1px solid var(--border);border-radius:10px;
+  box-shadow:var(--sh3);z-index:400;min-width:280px;overflow:hidden;display:none;
+}
+.loc-modal-drop.open{display:block;}
+.lmd-search{display:flex;align-items:center;gap:8px;padding:10px 14px;border-bottom:1px solid var(--border-lt);background:var(--surface);}
+.lmd-search input{flex:1;border:none;outline:none;font-family:'DM Sans',sans-serif;font-size:13.5px;color:var(--ink);}
+.lmd-search input::placeholder{color:var(--muted);}
+.lmd-section{padding:6px 14px 3px;font-size:10px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.07em;font-family:'DM Mono',monospace;}
+.lmd-item{display:flex;align-items:center;gap:10px;padding:9px 14px;cursor:pointer;border-top:1px solid var(--border-lt);transition:background .1s;}
+.lmd-item:hover{background:var(--purple-lt);}
+.lmd-item.sel{background:var(--purple-lt);}
+.lmd-item-name{font-size:13.5px;font-weight:500;color:var(--ink);flex:1;}
+.lmd-item-sub{font-size:11.5px;color:var(--muted);}
+.lmd-add-btn{display:flex;align-items:center;gap:8px;padding:10px 14px;border-top:1px solid var(--border);cursor:pointer;color:var(--purple);font-size:13.5px;font-weight:600;transition:background .12s;}
+.lmd-add-btn:hover{background:var(--purple-lt);}
+
+/* Results body */
+.results-body{flex:1;display:flex;width:100%;overflow:hidden;min-height:0;}
+
+/* Sidebar */
+.sidebar{width:200px;border-right:1px solid var(--border);background:#fff;flex-shrink:0;padding:18px 16px;overflow-y:auto;}
+.sf-label{font-family:'DM Mono',monospace;font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-bottom:9px;}
+.sf-section{margin-bottom:18px;padding-bottom:18px;border-bottom:1px solid var(--border-lt);}
+.sf-section:last-child{border-bottom:none;margin-bottom:0;}
+.sf-opt{display:flex;align-items:center;gap:8px;padding:4px 0;font-size:13px;color:var(--sub);cursor:pointer;}
+.sf-opt:hover{color:var(--purple);}
+.sf-cb{width:14px;height:14px;border-radius:3px;border:1.5px solid var(--border);display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all .12s;}
+.sf-opt.on .sf-cb{background:var(--purple);border-color:var(--purple);}
+.sf-tick{display:none;}
+.sf-opt.on .sf-tick{display:block;}
+.price-stack{display:flex;flex-direction:column;gap:8px;margin-top:6px;}
+.price-field{display:flex;align-items:center;gap:8px;}
+.price-cap{font-size:12px;color:var(--muted);width:30px;flex-shrink:0;}
+.price-field input{flex:1;min-width:0;height:34px;border:1px solid var(--border);border-radius:7px;padding:0 10px;font-family:'DM Sans',sans-serif;font-size:13px;color:var(--ink);outline:none;transition:border-color .12s;}
+.price-field input:focus{border-color:var(--purple-mid);box-shadow:0 0 0 2px rgba(124,58,237,.12);}
+
+/* Results main fills all remaining space */
+.results-main{flex:1;min-width:0;overflow-y:auto;background:var(--surface);}
+.results-main::-webkit-scrollbar{width:5px;}
+.results-main::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px;}
+
+/* Sort bar */
+.sort-bar{background:#fff;border-bottom:1px solid var(--border);padding:10px 20px;display:flex;align-items:center;gap:8px;position:sticky;top:0;z-index:5;}
+.sort-count{font-size:13.5px;color:var(--muted);flex:1;}
+.sort-count strong{color:var(--ink);font-weight:700;}
+.sort-btn{font-family:'DM Sans',sans-serif;font-size:12.5px;padding:5px 12px;border-radius:16px;border:1px solid var(--border);background:#fff;color:var(--muted);cursor:pointer;transition:all .12s;}
+.sort-btn:hover{border-color:var(--purple-mid);color:var(--purple);}
+.sort-btn.on{background:var(--purple);border-color:var(--purple);color:#fff;}
+
+/* City group header */
+.cgh{display:flex;align-items:center;gap:8px;padding:9px 20px 6px;background:rgba(249,250,251,.96);border-bottom:1px solid var(--border);position:sticky;top:38px;z-index:4;backdrop-filter:blur(6px);}
+.cgh.sr-zone{border-left:3px solid var(--ai);}
+.cgh-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;}
+.cgh-city{font-size:14px;font-weight:700;color:var(--ink);}
+.cgh-state{font-size:11.5px;color:var(--muted);background:#fff;border:1px solid var(--border);padding:2px 8px;border-radius:10px;}
+
+/* Hoverable "N locations" chip with tooltip */
+.cgh-state-loc{position:relative;cursor:pointer;outline:none;transition:all .12s;}
+.cgh-state-loc:hover,.cgh-state-loc:focus{border-color:var(--purple-mid);color:var(--purple);background:var(--purple-lt);}
+.cgh-tip{
+  position:absolute;top:calc(100% + 9px);left:0;
+  background:var(--ink);color:#fff;border-radius:11px;
+  padding:11px 14px;min-width:215px;max-width:270px;z-index:500;
+  opacity:0;pointer-events:none;transform:translateY(4px);
+  transition:opacity .15s,transform .15s;
+  box-shadow:0 14px 36px rgba(0,0,0,.28);
+  text-align:left;white-space:normal;
+}
+.cgh-state-loc:hover .cgh-tip,.cgh-state-loc:focus .cgh-tip{opacity:1;transform:translateY(0);pointer-events:auto;}
+.cgh-tip::before{content:'';position:absolute;bottom:100%;left:18px;border:6px solid transparent;border-bottom-color:var(--ink);}
+.cgh-tip-hdr{display:block;font-size:10.5px;color:rgba(255,255,255,.6);text-transform:uppercase;letter-spacing:.06em;font-family:'DM Mono',monospace;margin-bottom:9px;font-weight:500;}
+.cgh-tip-row{display:flex;align-items:center;gap:8px;padding:4px 0;font-size:13px;color:#fff;}
+.cgh-tip-row .ct-pin{flex-shrink:0;font-size:12px;}
+.cgh-tip-row .ct-name{font-weight:500;flex:1;}
+.cgh-tip-row .ct-primary{font-size:9.5px;background:rgba(167,139,250,.28);color:#c4b5fd;padding:1px 7px;border-radius:8px;font-weight:600;text-transform:uppercase;letter-spacing:.04em;}
+.cgh-tip-row .ct-count{font-size:11.5px;color:rgba(255,255,255,.55);font-family:'DM Mono',monospace;}
+.cgh-sr-badge{font-size:11.5px;color:var(--ai);background:var(--ai-lt);border:1px solid var(--ai-bdr);padding:2px 9px;border-radius:10px;font-weight:600;}
+.cgh-dist{font-size:11.5px;color:var(--muted);background:#fff;border:1px solid var(--border);padding:2px 8px;border-radius:10px;}
+.cgh-cnt{font-size:12px;color:var(--muted);margin-left:auto;}
+
+/* ── INLINE NUDGE ── */
+.inline-nudge{
+  display:flex;align-items:center;gap:12px;padding:12px 20px;
+  background:#fff;border-top:1px solid var(--ai-bdr);border-bottom:1px solid var(--ai-bdr);
+  border-left:4px solid var(--ai);cursor:pointer;
+  transition:background .12s;
+}
+.inline-nudge:hover{background:var(--ai-lt);}
+.nudge-spark{width:28px;height:28px;background:var(--ai-lt);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;color:var(--ai);flex-shrink:0;}
+.nudge-text{flex:1;font-size:14px;color:var(--sub);line-height:1.45;}
+.nudge-text strong{color:var(--ink);font-weight:700;}
+.nudge-actions{display:flex;align-items:center;gap:8px;flex-shrink:0;}
+.nudge-yes{background:var(--ai);color:#fff;border:none;border-radius:18px;padding:7px 18px;font-family:'DM Sans',sans-serif;font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap;transition:background .12s;}
+.nudge-yes:hover{background:#3730a3;}
+.nudge-expand{font-size:13px;color:var(--ai);font-weight:500;cursor:pointer;white-space:nowrap;text-decoration:underline;text-underline-offset:2px;background:none;border:none;font-family:'DM Sans',sans-serif;}
+
+/* Confirmed strip */
+.nudge-confirmed{display:flex;align-items:center;gap:10px;padding:10px 20px;background:var(--green-lt);border-top:1px solid var(--green-bdr);border-bottom:1px solid var(--green-bdr);}
+.nc-icon{color:var(--green);font-size:16px;flex-shrink:0;}
+.nc-text{font-size:13px;color:var(--green);font-weight:600;}
+.nc-text span{color:var(--muted);font-weight:400;}
+
+/* Result card — 4 column grid */
+.results-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;padding:16px 20px;width:100%;box-sizing:border-box;}
+
+/* ── SMART REACH RECOMMENDATION BANNER (sticky, revealed after scroll) ── */
+.reco-banner{
+  position:sticky;top:54px;z-index:6;
+  overflow:visible;
+  display:flex;align-items:center;gap:14px;
+  margin:0 20px;padding:14px 44px 14px 18px;
+  background:linear-gradient(135deg,#fff 0%,var(--ai-lt) 100%);
+  border:1.5px solid var(--ai-bdr);border-radius:14px;
+  box-shadow:0 10px 30px rgba(79,70,229,.20);
+  /* hidden until user scrolls through the page */
+  opacity:0;transform:translateY(-12px);pointer-events:none;
+  transition:opacity .35s ease,transform .35s cubic-bezier(.34,1.2,.64,1);
+}
+.reco-banner.revealed{
+  opacity:1;transform:translateY(8px);pointer-events:auto;
+}
+.reco-banner.closing{opacity:0;transform:translateY(-12px);pointer-events:none;}
+.reco-icon{
+  width:38px;height:38px;flex-shrink:0;border-radius:50%;
+  background:var(--ai-lt);border:1px solid var(--ai-bdr);
+  display:flex;align-items:center;justify-content:center;font-size:18px;
+}
+
+.mid-nudge-body{flex:1;min-width:0;position:relative;z-index:1;}
+.mid-nudge-title{font-size:15px;font-weight:700;color:var(--ink);line-height:1.35;margin-bottom:2px;}
+.mid-nudge-sub{font-size:13px;color:var(--sub);}
+.mid-nudge-cta{
+  flex-shrink:0;position:relative;z-index:1;
+  background:var(--ai);color:#fff;border:none;
+  border-radius:22px;padding:11px 22px;
+  font-family:'DM Sans',sans-serif;font-size:14px;font-weight:600;
+  cursor:pointer;white-space:nowrap;transition:all .15s;
+  box-shadow:0 2px 10px rgba(79,70,229,.3);
+}
+.mid-nudge-cta:hover{background:#3730a3;transform:translateY(-1px);}
+.mid-nudge-x{
+  position:absolute;top:12px;right:12px;z-index:3;
+  width:26px;height:26px;border-radius:50%;
+  border:none;background:rgba(0,0,0,.05);color:var(--muted);
+  font-size:17px;line-height:1;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  transition:all .12s;
+}
+.mid-nudge-x:hover{background:rgba(0,0,0,.1);color:var(--ink);}
+
+/* Pagination */
+.pagination{display:flex;align-items:center;justify-content:center;gap:6px;padding:24px 20px 36px;flex-wrap:wrap;}
+.pg-btn{
+  min-width:36px;height:36px;padding:0 11px;border-radius:8px;
+  border:1px solid var(--border);background:#fff;color:var(--sub);
+  font-family:'DM Sans',sans-serif;font-size:13.5px;font-weight:500;cursor:pointer;
+  transition:all .12s;
+}
+.pg-btn:hover:not(:disabled):not(.on){border-color:var(--purple-mid);color:var(--purple);}
+.pg-btn.on{background:var(--purple);border-color:var(--purple);color:#fff;font-weight:700;}
+.pg-btn:disabled{opacity:.4;cursor:not-allowed;}
+.pg-arrow{font-weight:600;}
+.pg-ellipsis{color:var(--muted);padding:0 4px;font-size:14px;}
+
+/* ═══════════════════════════════
+   SCREEN 3 — DETAIL
+═══════════════════════════════ */
+.d-back{
+  background:transparent;border:1px solid var(--border);border-radius:8px;
+  padding:7px 14px;font-family:'DM Sans',sans-serif;font-size:13px;font-weight:500;
+  color:var(--sub);cursor:pointer;transition:all .12s;
+}
+.d-back:hover{border-color:var(--ink);color:var(--ink);}
+.detail-body{max-width:1180px;margin:0 auto;padding:20px 28px 56px;width:100%;}
+.d-breadcrumb{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted);margin-bottom:20px;font-family:'DM Mono',monospace;flex-wrap:wrap;}
+.d-bc-link{color:var(--purple);cursor:pointer;font-weight:500;}
+.d-bc-link:hover{text-decoration:underline;}
+.d-bc-sep{color:var(--border);}
+.d-bc-current{color:var(--muted);}
+
+.detail-grid{display:grid;grid-template-columns:1fr 360px;gap:32px;align-items:start;}
+.detail-left{min-width:0;}
+
+/* Gallery */
+.d-gallery{margin-bottom:24px;}
+.d-gallery-main{
+  background:var(--surface);border:1px solid var(--border);border-radius:14px;
+  height:420px;display:flex;align-items:center;justify-content:center;
+  font-size:128px;position:relative;margin-bottom:10px;
+}
+.d-zoom-tag{position:absolute;bottom:14px;right:14px;background:rgba(17,24,39,.78);color:#fff;font-size:12px;padding:5px 12px;border-radius:8px;font-family:'DM Mono',monospace;}
+.d-thumb-strip{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;}
+.d-thumb-item{
+  height:80px;background:var(--surface);border:1px solid var(--border);border-radius:10px;
+  display:flex;align-items:center;justify-content:center;font-size:30px;cursor:pointer;transition:all .12s;
+}
+.d-thumb-item:hover{border-color:var(--purple-mid);}
+.d-thumb-item.active{border-color:var(--purple);background:#fff;box-shadow:0 0 0 2px rgba(107,33,168,.15);}
+
+/* Price + title */
+.d-price{font-family:'Syne',sans-serif;font-size:38px;font-weight:800;color:var(--ink);letter-spacing:-.02em;margin-bottom:6px;}
+.d-title-main{font-size:22px;font-weight:600;color:var(--ink);line-height:1.3;margin-bottom:14px;}
+
+/* Meta chips */
+.d-meta-chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:22px;}
+.d-chip{display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:22px;border:1px solid var(--border);background:#fff;font-size:13px;color:var(--sub);font-weight:500;}
+.d-chip-dist{border-color:var(--purple-mid);background:var(--purple-lt);color:var(--purple);}
+.d-chip-drive{border-color:var(--green-bdr);background:var(--green-lt);color:var(--green);}
+
+/* Map */
+.d-map{
+  position:relative;height:240px;border-radius:14px;overflow:hidden;
+  border:1px solid var(--border);margin-bottom:22px;
+  background:linear-gradient(120deg,#dceede 0%,#d7e7ec 55%,#d3e0ee 100%);
+}
+.d-map-grid{position:absolute;inset:0;background-image:linear-gradient(rgba(0,0,0,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(0,0,0,.05) 1px,transparent 1px);background-size:42px 42px;}
+.d-map-pin{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:6px;}
+.d-map-dot{width:18px;height:18px;border-radius:50%;background:#c2410c;border:3px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.25);}
+.d-map-label{background:var(--ink);color:#fff;font-size:13px;font-weight:600;padding:5px 12px;border-radius:8px;font-family:'DM Sans',sans-serif;}
+.d-map-note{position:absolute;bottom:10px;left:14px;font-size:11.5px;color:var(--muted);font-family:'DM Mono',monospace;}
+
+/* Description */
+.d-desc{font-size:15px;color:var(--sub);line-height:1.7;}
+
+/* Contact card */
+.detail-right{position:sticky;top:20px;}
+.d-contact{background:#fff;border:1px solid var(--border);border-radius:16px;overflow:hidden;box-shadow:var(--sh2);}
+.d-seller{display:flex;align-items:center;gap:12px;padding:18px 20px 14px;}
+.d-avatar{width:44px;height:44px;border-radius:50%;background:var(--surface);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;}
+.d-seller-name{font-size:16px;font-weight:700;color:var(--ink);}
+.d-seller-since{font-size:12.5px;color:var(--muted);font-family:'DM Mono',monospace;}
+.d-trust{padding:0 20px 16px;display:flex;flex-direction:column;gap:8px;border-bottom:1px solid var(--border-lt);}
+.d-trust-row{font-size:13.5px;color:var(--sub);display:flex;align-items:center;gap:7px;}
+.d-trust-val{color:var(--green);font-weight:700;}
+.d-contact-body{padding:16px 20px 20px;}
+.d-away-banner{display:flex;align-items:center;gap:12px;background:var(--purple-lt);border-radius:11px;padding:13px 15px;margin-bottom:14px;}
+.d-away-icon{font-size:22px;}
+.d-away-val{font-size:16px;font-weight:700;color:var(--purple);}
+.d-away-sub{font-size:12px;color:var(--muted);font-family:'DM Mono',monospace;}
+.d-reply-btn{width:100%;padding:14px;border-radius:11px;border:none;background:var(--purple);color:#fff;font-family:'DM Sans',sans-serif;font-size:15px;font-weight:600;cursor:pointer;margin-bottom:10px;transition:background .12s;}
+.d-reply-btn:hover{background:var(--purple-dk);}
+.d-reply-note{font-size:11.5px;color:var(--muted);text-align:center;line-height:1.5;}
+.rc{
+  background:#fff;border:1px solid var(--border);border-radius:12px;
+  overflow:hidden;cursor:pointer;transition:all .18s;
+  box-shadow:var(--sh);display:flex;flex-direction:column;
+  animation:rcIn .18s ease both;
+}
+@keyframes rcIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+.rc:hover{border-color:var(--purple-mid);box-shadow:var(--sh2);transform:translateY(-2px);}
+.rc.sr-card{border-top:3px solid var(--ai);}
+.rc-thumb{
+  width:100%;aspect-ratio:4/3;background:var(--surface);
+  display:flex;align-items:center;justify-content:center;font-size:48px;
+  border-bottom:1px solid var(--border-lt);
+}
+.rc-info{flex:1;padding:10px 12px 4px;}
+.rc-title{font-size:13px;font-weight:600;color:var(--purple);margin-bottom:3px;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
+.rc-title:hover{text-decoration:underline;}
+.rc-meta{font-size:11.5px;color:var(--muted);margin-bottom:5px;display:flex;align-items:center;gap:4px;flex-wrap:wrap;}
+.rc-sr-badge{font-size:10px;color:var(--ai);background:var(--ai-lt);border:1px solid var(--ai-bdr);padding:1px 6px;border-radius:8px;font-weight:600;}
+.rc-tags{display:flex;gap:4px;flex-wrap:wrap;padding:0 12px 4px;}
+.rc-tag{font-size:11px;color:var(--sub);background:var(--surface);border:1px solid var(--border);padding:2px 7px;border-radius:8px;}
+.rc-right{padding:6px 12px 12px;display:flex;align-items:baseline;justify-content:space-between;}
+.rc-price{font-size:17px;font-weight:700;color:var(--ink);}
+.rc-dist{font-size:11px;color:var(--muted);}
+.rc-time{display:none;}
+
+/* Nudge spans full grid width */
+.inline-nudge{
+  display:flex;align-items:center;gap:12px;padding:12px 16px;
+  background:#fff;border:1.5px solid var(--ai-bdr);border-left:4px solid var(--ai);
+  border-radius:12px;cursor:pointer;transition:background .12s;
+  grid-column:1 / -1;
+}
+.inline-nudge:hover{background:var(--ai-lt);}
+
+/* Confirmed strip spans full width */
+.nudge-confirmed{
+  display:flex;align-items:center;gap:10px;padding:10px 16px;
+  background:var(--green-lt);border:1px solid var(--green-bdr);
+  border-radius:12px;grid-column:1 / -1;
+}
+
+/* Show more also full width */
+.show-more{
+  grid-column:1 / -1;padding:10px 4px;
+  font-size:13px;color:var(--purple);font-weight:500;cursor:pointer;
+}
+.show-more:hover{text-decoration:underline;}
+.grp-gap{grid-column:1 / -1;height:8px;background:transparent;}
+
+/* City group header outside grid */
+.cgh{display:flex;align-items:center;gap:8px;padding:12px 24px 8px;background:rgba(249,250,251,.96);border-bottom:1px solid var(--border);position:sticky;top:38px;z-index:4;backdrop-filter:blur(6px);}
+.cgh.sr-zone{border-left:3px solid var(--ai);}
+
+/* ═══════════════════════════════
+   LOCATION MODAL
+═══════════════════════════════ */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:900;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .22s;backdrop-filter:blur(3px);}
+.modal-overlay.open{opacity:1;pointer-events:all;}
+.modal{background:#fff;border-radius:16px;width:560px;max-height:88vh;overflow-y:auto;box-shadow:var(--sh3);transform:translateY(14px) scale(.97);opacity:0;transition:transform .26s cubic-bezier(.4,0,.2,1),opacity .26s;}
+.modal::-webkit-scrollbar{width:4px;}
+.modal::-webkit-scrollbar-thumb{background:var(--border);}
+.modal-overlay.open .modal{transform:translateY(0) scale(1);opacity:1;}
+.modal-hdr{padding:20px 22px 16px;border-bottom:1px solid var(--border);display:flex;align-items:flex-start;justify-content:space-between;}
+.modal-title{font-family:'Syne',sans-serif;font-size:19px;font-weight:700;color:var(--ink);margin-bottom:3px;}
+.modal-sub{font-size:13px;color:var(--muted);}
+.modal-x{background:none;border:none;font-size:21px;color:var(--muted);cursor:pointer;padding:2px 6px;border-radius:6px;line-height:1;transition:background .12s;}
+.modal-x:hover{background:var(--surface);}
+.modal-body{padding:18px 22px;}
+
+/* Location chips */
+.loc-chips{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:16px;}
+.loc-chip{display:flex;align-items:center;gap:6px;padding:7px 12px;background:var(--purple-lt);border:1.5px solid var(--purple-mid);border-radius:20px;font-size:13px;font-weight:600;color:var(--purple);}
+.loc-chip.primary{background:var(--purple);color:#fff;border-color:var(--purple);}
+.loc-chip-x{cursor:pointer;opacity:.6;font-size:14px;line-height:1;transition:opacity .12s;}
+.loc-chip-x:hover{opacity:1;}
+
+/* Add location input */
+.add-loc-wrap{display:flex;gap:8px;margin-bottom:16px;}
+.add-loc-input{flex:1;height:40px;border:1.5px solid var(--border);border-radius:9px;padding:0 13px;font-family:'DM Sans',sans-serif;font-size:14px;color:var(--ink);outline:none;transition:border-color .15s;}
+.add-loc-input:focus{border-color:var(--purple-mid);box-shadow:0 0 0 3px rgba(124,58,237,.08);}
+.add-loc-btn{background:var(--purple);color:#fff;border:none;border-radius:9px;padding:0 18px;font-family:'DM Sans',sans-serif;font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap;transition:background .12s;}
+.add-loc-btn:hover{background:var(--purple-dk);}
+
+/* Suggestions */
+.loc-suggestions-label{font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.07em;margin-bottom:8px;font-family:'DM Mono',monospace;}
+.loc-suggestions{display:flex;flex-direction:column;gap:4px;margin-bottom:18px;}
+.loc-sug{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:9px;cursor:pointer;border:1px solid var(--border);background:#fff;transition:all .12s;}
+.loc-sug:hover{border-color:var(--purple-mid);background:var(--purple-lt);}
+.loc-sug.added{border-color:var(--purple-mid);background:var(--purple-lt);opacity:.55;pointer-events:none;}
+.loc-sug-icon{font-size:14px;}
+.loc-sug-name{font-size:13.5px;font-weight:500;color:var(--ink);flex:1;}
+.loc-sug-dist{font-size:12px;color:var(--muted);font-family:'DM Mono',monospace;}
+.loc-sug-add{font-size:12px;color:var(--purple);font-weight:600;flex-shrink:0;}
+
+/* Modal footer */
+.modal-ftr{padding:12px 22px 18px;border-top:1px solid var(--border);display:flex;align-items:center;gap:10px;}
+.modal-apply{background:var(--purple);color:#fff;border:none;border-radius:9px;padding:11px 26px;font-family:'DM Sans',sans-serif;font-size:14px;font-weight:600;cursor:pointer;transition:background .12s;}
+.modal-apply:hover{background:var(--purple-dk);}
+.modal-cancel{background:transparent;border:none;font-family:'DM Sans',sans-serif;font-size:13px;font-weight:500;color:var(--muted);cursor:pointer;padding:6px 10px;}
+.modal-cancel:hover{color:var(--ink);}
+.modal-count{margin-left:auto;font-size:13px;color:var(--muted);}
+.modal-count strong{color:var(--ink);}
+</style>
+</head>
+<body>
+<div class="shell">
+
+<!-- ═══════════════════════════════
+     SCREEN 1 — HOME
+═══════════════════════════════ -->
+<div class="screen active" id="s-home">
+  <div class="nav">
+    <div class="logo" onclick="goTo('home')">
+      <span class="logo-icon">☮</span>
+      <span class="logo-text">craigslist</span>
+    </div>
+    <div class="nav-right">
+      <button class="nav-btn">Sign in</button>
+      <button class="nav-btn primary">Post ad</button>
+    </div>
+  </div>
+
+  <div class="home-body">
+    <div class="home-logo-wrap">
+      <div class="home-logo-row">
+        <span class="home-peace">☮</span>
+        <span class="home-wordmark">craigslist</span>
+      </div>
+      <div class="home-tagline">Boston, MA · 12,847 active listings</div>
+    </div>
+
+    <div class="search-bar">
+      <div class="sb-query">
+        <svg class="sb-q-icon" width="17" height="17" viewBox="0 0 17 17" fill="none"><circle cx="7.5" cy="7.5" r="5.5" stroke="currentColor" stroke-width="1.5"/><line x1="11.5" y1="11.5" x2="16" y2="16" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+        <input class="sb-q-input" id="home-q" placeholder="I'm looking for ....." value="" autocomplete="off" onkeydown="if(event.key==='Enter')doSearch()">
+      </div>
+      <button class="sb-loc-btn" id="home-loc-btn" onclick="toggleHomeDrop(event)">
+        <svg class="sb-loc-pin" width="13" height="16" viewBox="0 0 13 16" fill="none"><path d="M6.5 1a5 5 0 0 1 5 5c0 3.5-5 9-5 9S1.5 9.5 1.5 6a5 5 0 0 1 5-5z" fill="none" stroke="currentColor" stroke-width="1.4"/><circle cx="6.5" cy="6" r="1.7" fill="currentColor"/></svg>
+        <span class="sb-loc-text" id="home-loc-text">Boston, MA</span>
+        <span class="sb-loc-caret">▾</span>
+        <div class="loc-drop" id="home-loc-drop" onclick="event.stopPropagation()">
+          <div class="ld-hdr">Search range</div>
+          <div class="ld-opt active" onclick="pickRange('Boston, MA',event)"><span>📍</span> Nearby <span class="ld-opt-sub">Boston only</span></div>
+          <div class="ld-opt" onclick="pickRange('Within 50 miles',event)"><span>🗺</span> Within 50 miles <span class="ld-opt-sub">~180 results</span></div>
+          <div class="ld-opt" onclick="pickRange('Within 100 miles',event)"><span>🗺</span> Within 100 miles <span class="ld-opt-sub">~340 results</span></div>
+          <div class="ld-opt" onclick="pickRange('Within 250 miles',event)"><span>🗺</span> Within 250 miles <span class="ld-opt-sub">~670 results</span></div>
+          <div class="ld-opt" onclick="pickRange('Nationwide',event)"><span>🌎</span> Nationwide <span class="ld-opt-sub">All cities</span></div>
+          <div class="ld-opt" onclick="openLocModal();closeHomeLocDrop()"><span>✦</span> Add multiple cities… <span class="ld-opt-sub">Smart Reach</span></div>
+        </div>
+      </button>
+      <button class="sb-go" onclick="doSearch()">Search</button>
+    </div>
+
+    <div class="cats-section">
+      <div class="cats-label">Find what's nearby</div>
+      <div class="cats-pills">
+        <div class="cat-pill" id="pill-forsale" onclick="toggleCatDrop('forsale',event)">
+          <svg width="15" height="15" viewBox="0 0 15 15" fill="none"><path d="M1.5 1.5h2l2.2 7a1 1 0 0 0 .95.7h5a1 1 0 0 0 .95-.7L14.5 5H4.5" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="6" cy="12.5" r="1" stroke="currentColor" stroke-width="1.2"/><circle cx="11.5" cy="12.5" r="1" stroke="currentColor" stroke-width="1.2"/></svg>
+          For sale <span class="cp-caret">▾</span>
+        </div>
+        <div class="cat-pill" id="pill-housing" onclick="toggleCatDrop('housing',event)">
+          <svg width="15" height="15" viewBox="0 0 15 15" fill="none"><path d="M1.5 7.5l6-5 6 5v6a1 1 0 0 1-1 1H2.5a1 1 0 0 1-1-1v-6z" stroke="currentColor" stroke-width="1.2"/><path d="M5.5 14v-4.5h4V14" stroke="currentColor" stroke-width="1.2"/></svg>
+          Housing <span class="cp-caret">▾</span>
+        </div>
+        <div class="cat-pill" id="pill-jobs" onclick="toggleCatDrop('jobs',event)">
+          <svg width="15" height="15" viewBox="0 0 15 15" fill="none"><rect x="1.5" y="5.5" width="12" height="7.5" rx="1.2" stroke="currentColor" stroke-width="1.2"/><path d="M4.5 5.5V4a2.5 2.5 0 0 1 5 0v1.5" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/><line x1="1.5" y1="9" x2="13.5" y2="9" stroke="currentColor" stroke-width="1.2"/></svg>
+          Jobs <span class="cp-caret">▾</span>
+        </div>
+        <div class="cat-pill" id="pill-community" onclick="toggleCatDrop('community',event)">
+          <svg width="15" height="15" viewBox="0 0 15 15" fill="none"><circle cx="5" cy="5" r="1.8" stroke="currentColor" stroke-width="1.2"/><circle cx="10" cy="5" r="1.8" stroke="currentColor" stroke-width="1.2"/><path d="M1.5 12c0-1.8 1.5-2.8 3.5-2.8s3.5 1 3.5 2.8" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/><path d="M10 9.2c1.9 0 3.5 1 3.5 2.8" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
+          Community <span class="cp-caret">▾</span>
+        </div>
+        <div class="cat-pill" id="pill-discussion" onclick="toggleCatDrop('discussion',event)">
+          <svg width="15" height="15" viewBox="0 0 15 15" fill="none"><path d="M13 9.5a1.5 1.5 0 0 1-1.5 1.5H5l-3 3V3.5A1.5 1.5 0 0 1 3.5 2h8A1.5 1.5 0 0 1 13 3.5v6z" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></svg>
+          Discussion forum <span class="cp-caret">▾</span>
+        </div>
+        <div class="cat-pill" id="pill-service" onclick="toggleCatDrop('service',event)">
+          <svg width="15" height="15" viewBox="0 0 15 15" fill="none"><path d="M2.5 12l3-3m0 0l4-4.5m-4 4.5 1.5-1.5m3.5-5.5a2 2 0 0 1 0 4l-1 1.5" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
+          Service <span class="cp-caret">▾</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════
+     SCREEN 2 — RESULTS
+═══════════════════════════════ -->
+<div class="screen" id="s-results">
+  <div class="results-wrap">
+    <div class="res-nav">
+      <div class="res-logo" onclick="goTo('home')">
+        <span class="res-logo-icon">☮</span>
+        <span class="res-logo-text">craigslist</span>
+      </div>
+      <div class="res-search-pill">
+        <div class="rsp-q">
+          <svg width="13" height="13" viewBox="0 0 13 13" fill="none"><circle cx="6" cy="6" r="4" stroke="#9CA3AF" stroke-width="1.3"/><line x1="9" y1="9" x2="12.5" y2="12.5" stroke="#9CA3AF" stroke-width="1.3" stroke-linecap="round"/></svg>
+          <input id="res-q" value="" placeholder="Search listings…" style="font-family:'DM Sans',sans-serif;font-size:14px;color:#111827;border:none;outline:none;flex:1;">
+        </div>
+        <div class="rsp-loc" id="rsp-loc-btn" onclick="toggleResLocDrop(event)">
+          <svg width="11" height="14" viewBox="0 0 11 14" fill="none"><path d="M5.5 1a4 4 0 0 1 4 4c0 3-4 8-4 8S1.5 8 1.5 5a4 4 0 0 1 4-4z" fill="none" stroke="#6B21A8" stroke-width="1.3"/><circle cx="5.5" cy="5" r="1.3" fill="#6B21A8"/></svg>
+          <span class="rsp-loc-text" id="rsp-loc-text">Boston, MA</span>
+          <span class="rsp-loc-caret">▾</span>
+          <!-- inline mini-dropdown on results -->
+          <div class="loc-modal-drop" id="res-loc-drop" onclick="event.stopPropagation()">
+            <div class="lmd-search">
+              <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><circle cx="5.5" cy="5.5" r="3.8" stroke="#9CA3AF" stroke-width="1.2"/><line x1="8.5" y1="8.5" x2="11.5" y2="11.5" stroke="#9CA3AF" stroke-width="1.2" stroke-linecap="round"/></svg>
+              <input placeholder="Add a city or zip…" id="res-loc-search-inp" autocomplete="off" oninput="filterResLocDrop(this.value)">
+            </div>
+            <div id="res-loc-drop-items"></div>
+            <div class="lmd-add-btn" onclick="openLocModal();closeResLocDrop()">
+              <svg width="13" height="13" viewBox="0 0 13 13" fill="none"><circle cx="6.5" cy="6.5" r="5.5" stroke="#6B21A8" stroke-width="1.2"/><line x1="6.5" y1="3.5" x2="6.5" y2="9.5" stroke="#6B21A8" stroke-width="1.3" stroke-linecap="round"/><line x1="3.5" y1="6.5" x2="9.5" y2="6.5" stroke="#6B21A8" stroke-width="1.3" stroke-linecap="round"/></svg>
+              Add &amp; manage locations…
+            </div>
+          </div>
+        </div>
+        <button class="rsp-go">Search</button>
+      </div>
+      <div class="nav-right">
+        <button class="nav-btn">Sign in</button>
+        <button class="nav-btn primary">Post ad</button>
+      </div>
+    </div>
+
+    <div class="results-body">
+      <div class="sidebar">
+        <div class="sf-section">
+          <div class="sf-label">Condition</div>
+          <div class="sf-opt on" onclick="this.classList.toggle('on')"><div class="sf-cb"><svg class="sf-tick" width="8" height="8" viewBox="0 0 8 8" fill="none"><path d="M1 4l2.2 2.2 3.8-3.8" stroke="white" stroke-width="1.3" stroke-linecap="round"/></svg></div>Like new</div>
+          <div class="sf-opt on" onclick="this.classList.toggle('on')"><div class="sf-cb"><svg class="sf-tick" width="8" height="8" viewBox="0 0 8 8" fill="none"><path d="M1 4l2.2 2.2 3.8-3.8" stroke="white" stroke-width="1.3" stroke-linecap="round"/></svg></div>Good</div>
+          <div class="sf-opt" onclick="this.classList.toggle('on')"><div class="sf-cb"><svg class="sf-tick" width="8" height="8" viewBox="0 0 8 8" fill="none"><path d="M1 4l2.2 2.2 3.8-3.8" stroke="white" stroke-width="1.3" stroke-linecap="round"/></svg></div>Fair</div>
+        </div>
+        <div class="sf-section">
+          <div class="sf-label">Price</div>
+          <div class="price-stack">
+            <label class="price-field">
+              <span class="price-cap">Min</span>
+              <input type="number" placeholder="$0" value="">
+            </label>
+            <label class="price-field">
+              <span class="price-cap">Max</span>
+              <input type="number" placeholder="$15,000" value="15000">
+            </label>
+          </div>
+        </div>
+        <div class="sf-section">
+          <div class="sf-label">Bike type</div>
+          <div class="sf-opt on" onclick="this.classList.toggle('on')"><div class="sf-cb"><svg class="sf-tick" width="8" height="8" viewBox="0 0 8 8" fill="none"><path d="M1 4l2.2 2.2 3.8-3.8" stroke="white" stroke-width="1.3" stroke-linecap="round"/></svg></div>Road</div>
+          <div class="sf-opt on" onclick="this.classList.toggle('on')"><div class="sf-cb"><svg class="sf-tick" width="8" height="8" viewBox="0 0 8 8" fill="none"><path d="M1 4l2.2 2.2 3.8-3.8" stroke="white" stroke-width="1.3" stroke-linecap="round"/></svg></div>Gravel</div>
+          <div class="sf-opt" onclick="this.classList.toggle('on')"><div class="sf-cb"><svg class="sf-tick" width="8" height="8" viewBox="0 0 8 8" fill="none"><path d="M1 4l2.2 2.2 3.8-3.8" stroke="white" stroke-width="1.3" stroke-linecap="round"/></svg></div>Mountain</div>
+          <div class="sf-opt" onclick="this.classList.toggle('on')"><div class="sf-cb"><svg class="sf-tick" width="8" height="8" viewBox="0 0 8 8" fill="none"><path d="M1 4l2.2 2.2 3.8-3.8" stroke="white" stroke-width="1.3" stroke-linecap="round"/></svg></div>Electric</div>
+        </div>
+        <div class="sf-section">
+          <div class="sf-label">Posted</div>
+          <div class="sf-opt on" onclick="soloSF(this)"><div class="sf-cb"><svg class="sf-tick" width="8" height="8" viewBox="0 0 8 8" fill="none"><path d="M1 4l2.2 2.2 3.8-3.8" stroke="white" stroke-width="1.3" stroke-linecap="round"/></svg></div>Any time</div>
+          <div class="sf-opt" onclick="soloSF(this)"><div class="sf-cb"><svg class="sf-tick" width="8" height="8" viewBox="0 0 8 8" fill="none"><path d="M1 4l2.2 2.2 3.8-3.8" stroke="white" stroke-width="1.3" stroke-linecap="round"/></svg></div>Today</div>
+          <div class="sf-opt" onclick="soloSF(this)"><div class="sf-cb"><svg class="sf-tick" width="8" height="8" viewBox="0 0 8 8" fill="none"><path d="M1 4l2.2 2.2 3.8-3.8" stroke="white" stroke-width="1.3" stroke-linecap="round"/></svg></div>This week</div>
+        </div>
+      </div>
+      <div class="results-main" id="results-main"></div>
+    </div>
+  </div>
+</div>
+
+<!-- LOCATION MODAL -->
+<div class="modal-overlay" id="loc-modal" onclick="handleModalOverlay(event)">
+  <div class="modal">
+    <div class="modal-hdr">
+      <div>
+        <div class="modal-title">Search locations</div>
+        <div class="modal-sub">Add cities, towns, or ZIP codes · results merge automatically</div>
+      </div>
+      <button class="modal-x" onclick="closeLocModal()">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="loc-chips" id="modal-chips"></div>
+      <div class="add-loc-wrap">
+        <input class="add-loc-input" id="modal-loc-inp" placeholder="City, state or ZIP (e.g. Concord, NH)" onkeydown="if(event.key==='Enter')addLocFromModal()">
+        <button class="add-loc-btn" onclick="addLocFromModal()">+ Add</button>
+      </div>
+      <div class="loc-suggestions-label">Nearby cities</div>
+      <div class="loc-suggestions" id="modal-suggestions"></div>
+    </div>
+    <div class="modal-ftr">
+      <button class="modal-apply" onclick="applyModal()">Apply &amp; Search</button>
+      <button class="modal-cancel" onclick="closeLocModal()">Cancel</button>
+      <div class="modal-count"><strong id="modal-count-num">—</strong> listings in selected areas</div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════
+     SCREEN 3 — DETAIL
+═══════════════════════════════ -->
+<div class="screen" id="s-detail">
+  <div class="res-nav">
+    <div class="res-logo" onclick="goTo('home')">
+      <span class="res-logo-icon">☮</span>
+      <span class="res-logo-text">craigslist</span>
+    </div>
+    <button class="d-back" onclick="goTo('results')">← Back to results</button>
+    <div class="nav-right">
+      <button class="nav-btn">Sign in</button>
+      <button class="nav-btn primary">Post ad</button>
+    </div>
+  </div>
+
+  <div class="detail-body">
+    <!-- Breadcrumb -->
+    <div class="d-breadcrumb">
+      <span class="d-bc-link" onclick="goTo('home')">craigslist</span>
+      <span class="d-bc-sep">›</span>
+      <span class="d-bc-link" onclick="goTo('results')">bicycles</span>
+      <span class="d-bc-sep">›</span>
+      <span class="d-bc-current" id="d-bc-last">Specialized Tarmac SL6 — Providence, RI</span>
+    </div>
+
+    <div class="detail-grid">
+      <!-- LEFT: gallery + info -->
+      <div class="detail-left">
+        <div class="d-gallery">
+          <div class="d-gallery-main">
+            <span id="d-thumb">🚴</span>
+            <div class="d-zoom-tag">1 / 5 · Tap to zoom</div>
+          </div>
+          <div class="d-thumb-strip">
+            <div class="d-thumb-item active" onclick="setDPhoto('🚴',this)">🚴</div>
+            <div class="d-thumb-item" onclick="setDPhoto('🔧',this)">🔧</div>
+            <div class="d-thumb-item" onclick="setDPhoto('⚙️',this)">⚙️</div>
+            <div class="d-thumb-item" onclick="setDPhoto('🏷️',this)">🏷️</div>
+            <div class="d-thumb-item" onclick="setDPhoto('📦',this)">📦</div>
+          </div>
+        </div>
+
+        <div class="d-price" id="d-price">$650</div>
+        <div class="d-title-main" id="d-title-main">Specialized Tarmac SL6 — 54cm — Excellent condition</div>
+
+        <div class="d-meta-chips">
+          <span class="d-chip" id="d-time">📅 Posted 2 days ago</span>
+          <span class="d-chip d-chip-dist" id="d-dist">📍 47 miles from Boston</span>
+          <span class="d-chip d-chip-drive">🚗 ~52 min drive</span>
+          <span class="d-chip" id="d-loc">📍 Providence, RI</span>
+        </div>
+
+        <div class="d-map">
+          <div class="d-map-grid"></div>
+          <div class="d-map-pin">
+            <div class="d-map-dot"></div>
+            <div class="d-map-label" id="d-map-label">Providence, RI</div>
+          </div>
+          <div class="d-map-note">Neighborhood-level location · Exact address shared after contact</div>
+        </div>
+
+        <div class="d-desc" id="d-desc">Selling my Specialized Tarmac SL6 in excellent condition. 54cm frame, Shimano Ultegra groupset, carbon wheels. Purchased new in 2022, ridden ~1,200 miles. No crashes, all original components.</div>
+      </div>
+
+      <!-- RIGHT: contact card -->
+      <div class="detail-right">
+        <div class="d-contact">
+          <div class="d-seller">
+            <div class="d-avatar">👤</div>
+            <div>
+              <div class="d-seller-name">Mark T.</div>
+              <div class="d-seller-since">Member since 2019</div>
+            </div>
+          </div>
+          <div class="d-trust">
+            <div class="d-trust-row">⚡ Response rate: <strong class="d-trust-val">92%</strong></div>
+            <div class="d-trust-row">⏱ Replies within <strong class="d-trust-val">2 hours</strong></div>
+            <div class="d-trust-row">📋 <strong>14</strong> previous listings</div>
+          </div>
+          <div class="d-contact-body">
+            <div class="d-away-banner">
+              <span class="d-away-icon">🗺️</span>
+              <div>
+                <div class="d-away-val" id="d-away">47 mi away</div>
+                <div class="d-away-sub">~52 min drive from Boston</div>
+              </div>
+            </div>
+            <button class="d-reply-btn">Reply to Mark</button>
+            <div class="d-reply-note">🔒 Anonymous email relay · Your address stays private · Free to contact</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+</div><!-- /.shell -->
+
+<!-- Category dropdown portals -->
+<div id="drop-community" class="cat-drop" onclick="event.stopPropagation()">
+  <div class="cd-col"><a class="cd-item">activities</a><a class="cd-item">artists</a><a class="cd-item">childcare</a><a class="cd-item">classes</a><a class="cd-item">events</a><a class="cd-item">general</a><a class="cd-item">groups</a><a class="cd-item">local news</a></div>
+  <div class="cd-col"><a class="cd-item">lost+found</a><a class="cd-item">missed connections</a><a class="cd-item">musicians</a><a class="cd-item">pets</a><a class="cd-item">politics</a><a class="cd-item">rants &amp; raves</a><a class="cd-item">rideshare</a><a class="cd-item">volunteers</a></div>
+</div>
+<div id="drop-housing" class="cat-drop" onclick="event.stopPropagation()">
+  <div class="cd-col"><a class="cd-item">apts / housing</a><a class="cd-item">housing swap</a><a class="cd-item">housing wanted</a><a class="cd-item">office / commercial</a><a class="cd-item">parking / storage</a><a class="cd-item">real estate for sale</a><a class="cd-item">rooms / shared</a><a class="cd-item">rooms wanted</a><a class="cd-item">sublets / temporary</a><a class="cd-item">vacation rentals</a></div>
+</div>
+<div id="drop-service" class="cat-drop" onclick="event.stopPropagation()">
+  <div class="cd-col"><a class="cd-item">automotive</a><a class="cd-item">beauty</a><a class="cd-item">cell/mobile</a><a class="cd-item">computer</a><a class="cd-item">creative</a><a class="cd-item">cycle</a><a class="cd-item">event</a><a class="cd-item">farm+garden</a><a class="cd-item">financial</a><a class="cd-item">health/well</a><a class="cd-item">household</a></div>
+  <div class="cd-col"><a class="cd-item">labor/move</a><a class="cd-item">legal</a><a class="cd-item">lessons</a><a class="cd-item">marine</a><a class="cd-item">pet</a><a class="cd-item">real estate</a><a class="cd-item">skilled trade</a><a class="cd-item">sm biz ads</a><a class="cd-item">travel/vac</a><a class="cd-item">write/ed/tran</a></div>
+</div>
+<div id="drop-jobs" class="cat-drop" onclick="event.stopPropagation()">
+  <div class="cd-col"><a class="cd-item">accounting+finance</a><a class="cd-item">admin / office</a><a class="cd-item">arch / engineering</a><a class="cd-item">art / media / design</a><a class="cd-item">biotech / science</a><a class="cd-item">business / mgmt</a><a class="cd-item">customer service</a><a class="cd-item">education</a><a class="cd-item">food / bev / hosp</a><a class="cd-item">general labor</a><a class="cd-item">government</a><a class="cd-item">human resources</a></div>
+  <div class="cd-col"><a class="cd-item">legal / paralegal</a><a class="cd-item">manufacturing</a><a class="cd-item">marketing / pr / ad</a><a class="cd-item">medical / health</a><a class="cd-item">nonprofit sector</a><a class="cd-item">real estate</a><a class="cd-item">retail / wholesale</a><a class="cd-item">sales / biz dev</a><a class="cd-item">security</a><a class="cd-item">skilled trade / craft</a><a class="cd-item">software / qa / dba</a><a class="cd-item">technical support</a><a class="cd-item">transport</a><a class="cd-item">web / info design</a><a class="cd-item">writing / editing</a></div>
+</div>
+<div id="drop-forsale" class="cat-drop" onclick="event.stopPropagation()">
+  <div class="cd-col"><a class="cd-item">antiques</a><a class="cd-item">appliances</a><a class="cd-item">arts+crafts</a><a class="cd-item">auto parts</a><a class="cd-item">baby+kid</a><a class="cd-item">beauty+hlth</a><a class="cd-item">bike parts</a><a class="cd-item">bikes</a><a class="cd-item">boats</a><a class="cd-item">books</a><a class="cd-item">business</a><a class="cd-item">cars+trucks</a><a class="cd-item">cell phones</a><a class="cd-item">clothes+acc</a><a class="cd-item">collectibles</a><a class="cd-item">computers</a><a class="cd-item">electronics</a></div>
+  <div class="cd-col"><a class="cd-item">farm+garden</a><a class="cd-item">free</a><a class="cd-item">furniture</a><a class="cd-item">garage sale</a><a class="cd-item">general</a><a class="cd-item">heavy equip</a><a class="cd-item">household</a><a class="cd-item">jewelry</a><a class="cd-item">materials</a><a class="cd-item">motorcycle parts</a><a class="cd-item">motorcycles</a><a class="cd-item">music instr</a><a class="cd-item">photo+video</a><a class="cd-item">rvs+camp</a><a class="cd-item">sporting</a><a class="cd-item">tools</a><a class="cd-item">toys+games</a><a class="cd-item">wheels+tires</a></div>
+</div>
+<div id="drop-discussion" class="cat-drop" onclick="event.stopPropagation()">
+  <div class="cd-col"><a class="cd-item">apple</a><a class="cd-item">arts</a><a class="cd-item">autos</a><a class="cd-item">beauty</a><a class="cd-item">bikes</a><a class="cd-item">celebs</a><a class="cd-item">comp</a><a class="cd-item">cosmos</a><a class="cd-item">diet</a><a class="cd-item">eco</a><a class="cd-item">film</a><a class="cd-item">food</a></div>
+  <div class="cd-col"><a class="cd-item">frugal</a><a class="cd-item">gaming</a><a class="cd-item">garden</a><a class="cd-item">haiku</a><a class="cd-item">help</a><a class="cd-item">history</a><a class="cd-item">jokes</a><a class="cd-item">legal</a><a class="cd-item">manners</a><a class="cd-item">marriage</a><a class="cd-item">money</a><a class="cd-item">music</a></div>
+  <div class="cd-col"><a class="cd-item">philos</a><a class="cd-item">photo</a><a class="cd-item">politics</a><a class="cd-item">psych</a><a class="cd-item">recover</a><a class="cd-item">religion</a><a class="cd-item">science</a><a class="cd-item">sports</a><a class="cd-item">tax</a><a class="cd-item">travel</a><a class="cd-item">vegan</a><a class="cd-item">writing</a></div>
+</div>
+
+<script>
+// ── DATA ──────────────────────────────────────────
+const BOSTON_BIKES = [
+  {e:'🚴',t:'Specialized S-Works Tarmac SL7 — 56cm',p:'$12,500',nb:'Back Bay',dist:'0.8 mi',time:'2hr ago',tags:['SRAM Red AXS','carbon']},
+  {e:'🚴',t:'Trek Émonda SLR 9 — 58cm, Shimano Dura-Ace',p:'$11,200',nb:'Cambridge',dist:'3.2 mi',time:'5hr ago',tags:['Di2','like new']},
+  {e:'🚴',t:'Pinarello Dogma F12 — 53cm, Campagnolo Super Record',p:'$13,900',nb:'Somerville',dist:'4.5 mi',time:'1d ago',tags:['full carbon']},
+  {e:'🚴',t:'Canyon Ultimate CF SLX — 54cm, Dura-Ace',p:'$9,800',nb:'Brookline',dist:'5.1 mi',time:'1d ago',tags:['rim brakes']},
+  {e:'🚴',t:'Cannondale SuperSix EVO Hi-MOD — 56cm',p:'$10,400',nb:'Jamaica Plain',dist:'6.8 mi',time:'2d ago',tags:['mechanical 11sp']},
+  {e:'🚴',t:'Cervélo R5 — 54cm, Shimano Ultegra Di2',p:'$8,200',nb:'Allston',dist:'4.0 mi',time:'2d ago',tags:['electronic shift']},
+];
+const NH_BIKES = [
+  {e:'🚴',t:'Specialized Tarmac SL6 Pro — 56cm, Ultegra Di2',p:'$7,400',nb:'Manchester',dist:'54 mi',time:'3hr ago',tags:['like new','4ib']},
+  {e:'🚴',t:'Trek Madone SLR 7 AXS — 58cm, SRAM Force',p:'$9,100',nb:'Nashua',dist:'42 mi',time:'8hr ago',tags:['disc','carbon']},
+  {e:'🚴',t:'BMC Teammachine SLR01 — 54cm, Dura-Ace',p:'$11,800',nb:'Concord',dist:'70 mi',time:'1d ago',tags:['rim brake']},
+  {e:'🚴',t:'Scott Addict RC 15 — 56cm, Ultegra',p:'$6,900',nb:'Derry',dist:'48 mi',time:'2d ago',tags:['aerodynamic']},
+  {e:'🚴',t:'Orbea Orca OMR — 53cm, SRAM Red',p:'$13,200',nb:'Manchester',dist:'54 mi',time:'2d ago',tags:['lightweight']},
+  {e:'🚴',t:'Wilier Cento10 NDR — 55cm, Campagnolo Record',p:'$8,800',nb:'Salem',dist:'36 mi',time:'3d ago',tags:['Italian','disc']},
+  {e:'🚴',t:'Look 795 Blade RS — 56cm, Ultegra Di2',p:'$10,100',nb:'Londonderry',dist:'50 mi',time:'3d ago',tags:['aero','disc']},
+  {e:'🚴',t:'Time Alpe d\'Huez Disc — 54cm, Rival AXS',p:'$7,200',nb:'Amherst',dist:'56 mi',time:'4d ago',tags:['French','gravel']},
+];
+
+const NEARBY_CITIES = [
+  {name:'Manchester, NH',state:'NH',dist:'54 mi',count:142,zip:'03101'},
+  {name:'Providence, RI',state:'RI',dist:'51 mi',count:218,zip:'02901'},
+  {name:'Worcester, MA',state:'MA',dist:'44 mi',count:176,zip:'01601'},
+  {name:'Nashua, NH',state:'NH',dist:'42 mi',count:89,zip:'03060'},
+  {name:'Hartford, CT',state:'CT',dist:'101 mi',count:204,zip:'06101'},
+  {name:'New York, NY',state:'NY',dist:'215 mi',count:1340,zip:'10001'},
+];
+
+// ── GENERATE 1000 BOSTON LISTINGS ────────────────
+const BRANDS = ['Specialized','Trek','Pinarello','Canyon','Cannondale','Cervélo','BMC','Scott','Giant','Bianchi','Colnago','Wilier','Look','Orbea','Felt','Ridley','Merida','Fuji','De Rosa','Factor'];
+const MODELS = ['Tarmac SL7','Émonda SLR','Dogma F','Ultimate CF','SuperSix EVO','R5','Teammachine SLR01','Addict RC','TCR Advanced','Oltre XR4','V3RS','Cento10','795 Blade','Orca OMR','FR Advanced','Noah Fast','Reacto','Transonic','Merak','Ostro VAM'];
+const GROUPSETS = ['Shimano Dura-Ace Di2','SRAM Red AXS','Campagnolo Super Record','Shimano Ultegra Di2','SRAM Force AXS','Shimano 105 Di2','Campagnolo Chorus'];
+const NEIGHBORHOODS = ['Back Bay','Cambridge','Somerville','Brookline','Jamaica Plain','Allston','Beacon Hill','South End','Fenway','Charlestown','Dorchester','Newton','Medford','Quincy','Watertown'];
+const SIZES = ['50cm','52cm','54cm','56cm','58cm','60cm'];
+const TAG_POOL = ['carbon','like new','disc','rim brake','Di2','electronic shift','lightweight','aero','full carbon','tubeless','power meter','ceramic bearings'];
+const TIMES = ['1hr ago','2hr ago','3hr ago','5hr ago','8hr ago','12hr ago','1d ago','2d ago','3d ago','4d ago','5d ago','1wk ago'];
+
+function genBikes(n) {
+  const out = [];
+  for (let i = 0; i < n; i++) {
+    const brand = BRANDS[i % BRANDS.length];
+    const model = MODELS[(i * 3) % MODELS.length];
+    const size = SIZES[(i * 7) % SIZES.length];
+    const gs = GROUPSETS[(i * 5) % GROUPSETS.length];
+    const price = 4500 + ((i * 137) % 10500); // $4,500–$15,000
+    const nb = NEIGHBORHOODS[(i * 11) % NEIGHBORHOODS.length];
+    const dist = (0.4 + ((i * 0.7) % 11)).toFixed(1);
+    const time = TIMES[(i * 13) % TIMES.length];
+    const t1 = TAG_POOL[(i * 2) % TAG_POOL.length];
+    const t2 = TAG_POOL[(i * 2 + 1) % TAG_POOL.length];
+    out.push({
+      e: '🚴',
+      t: `${brand} ${model} — ${size}, ${gs}`,
+      p: '$' + price.toLocaleString(),
+      nb, dist: dist + ' mi', time,
+      tags: [t1, t2]
+    });
+  }
+  return out;
+}
+const ALL_BOSTON = genBikes(1000);
+const PER_PAGE = 40;
+let currentPage = 1;
+
+// ── STATE ──────────────────────────────────────────
+let nhShown = false;
+let nudgeDismissed = false;
+let activeLocations = [{name:'Boston, MA',primary:true}];
+let homeDrop = false;
+let resLocDrop = false;
+
+// ── SCREEN NAV ────────────────────────────────────
+function goTo(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('s-' + id).classList.add('active');
+  document.getElementById('s-' + id).scrollTop = 0;
+}
+
+let searchQuery = 'road bike under $15,000';
+
+function doSearch() {
+  const typed = document.getElementById('home-q').value.trim();
+  searchQuery = typed || 'road bike under $15,000';
+  document.getElementById('res-q').value = searchQuery;
+  nhShown = false;
+  nudgeDismissed = false;
+  currentPage = 1;
+  closeHomeLocDrop();
+  goTo('results');
+  renderResults();
+}
+
+// ── HOME LOCATION DROPDOWN ────────────────────────
+function toggleHomeDrop(e) {
+  e.stopPropagation();
+  homeDrop = !homeDrop;
+  document.getElementById('home-loc-drop').classList.toggle('open', homeDrop);
+  document.getElementById('home-loc-btn').classList.toggle('open', homeDrop);
+}
+function closeHomeLocDrop() {
+  homeDrop = false;
+  document.getElementById('home-loc-drop').classList.remove('open');
+  document.getElementById('home-loc-btn').classList.remove('open');
+}
+function pickRange(label, e) {
+  e.stopPropagation();
+  document.getElementById('home-loc-text').textContent = label;
+  closeHomeLocDrop();
+}
+
+// ── RESULTS LOCATION DROPDOWN ─────────────────────
+function toggleResLocDrop(e) {
+  e.stopPropagation();
+  resLocDrop = !resLocDrop;
+  document.getElementById('res-loc-drop').classList.toggle('open', resLocDrop);
+  document.getElementById('rsp-loc-btn').classList.toggle('open', resLocDrop);
+  if (resLocDrop) {
+    renderResLocItems('');
+    setTimeout(() => document.getElementById('res-loc-search-inp').focus(), 30);
+  }
+}
+function closeResLocDrop() {
+  resLocDrop = false;
+  document.getElementById('res-loc-drop').classList.remove('open');
+  document.getElementById('rsp-loc-btn').classList.remove('open');
+}
+function renderResLocItems(q) {
+  const c = document.getElementById('res-loc-drop-items');
+  const filtered = q ? NEARBY_CITIES.filter(city =>
+    city.name.toLowerCase().includes(q.toLowerCase())
+  ) : NEARBY_CITIES;
+  c.innerHTML = '';
+  if (!q) {
+    const sec = document.createElement('div');
+    sec.className = 'lmd-section';
+    sec.textContent = 'Nearby cities';
+    c.appendChild(sec);
+  }
+  filtered.forEach(city => {
+    const alreadyAdded = activeLocations.some(l => l.name === city.name);
+    const el = document.createElement('div');
+    el.className = 'lmd-item' + (alreadyAdded ? ' sel' : '');
+    el.innerHTML = `<span style="font-size:13px">📍</span><div><div class="lmd-item-name">${city.name}</div><div class="lmd-item-sub">${city.count} bikes · ${city.dist}</div></div><span style="font-size:12px;color:var(--purple);font-weight:600">${alreadyAdded ? '✓ Added' : '+ Add'}</span>`;
+    el.onclick = (e) => {
+      e.stopPropagation();
+      if (!alreadyAdded) {
+        addLocation(city.name);
+        closeResLocDrop();
+        currentPage = 1;
+        renderResults();
+      }
+    };
+    c.appendChild(el);
+  });
+}
+function filterResLocDrop(q) { renderResLocItems(q); }
+
+// ── ADD/REMOVE LOCATIONS ──────────────────────────
+function addLocation(name) {
+  if (!activeLocations.find(l => l.name === name)) {
+    activeLocations.push({name});
+    updateLocLabel();
+    updateModalCount();
+  }
+}
+function removeLocation(name) {
+  activeLocations = activeLocations.filter(l => l.name !== name);
+  if (name.includes('NH') || name.includes('Manchester') || name.includes('Nashua')) nhShown = false;
+  updateLocLabel();
+  renderResults();
+}
+function updateLocLabel() {
+  const locs = activeLocations;
+  let label = locs[0]?.name || 'Boston, MA';
+  if (locs.length > 1) label += ` +${locs.length - 1}`;
+  document.getElementById('rsp-loc-text').textContent = label;
+}
+
+// ── RENDER RESULTS (paginated) ────────────────────
+function renderResults() {
+  const c = document.getElementById('results-main');
+  c.innerHTML = '';
+
+  // Base Boston listings + extra from each added (non-primary) location
+  const BASE = 1000;
+  let extra = 0;
+  const extraLocs = activeLocations.filter(l => !l.primary);
+  extraLocs.forEach(l => {
+    const city = NEARBY_CITIES.find(ci => ci.name === l.name);
+    extra += city ? city.count : 14; // default bump for typed-in cities
+  });
+  const totalListings = BASE + extra;
+
+  const totalPages = Math.ceil(totalListings / PER_PAGE);
+  if (currentPage > totalPages) currentPage = 1;
+  const startIdx = (currentPage - 1) * PER_PAGE;
+  const pageItems = ALL_BOSTON.slice(startIdx % ALL_BOSTON.length, (startIdx % ALL_BOSTON.length) + PER_PAGE);
+
+  // Build location label for header
+  let locLabel = 'Boston, MA';
+  if (extraLocs.length === 1) locLabel = `Boston, MA + ${extraLocs[0].name}`;
+  else if (extraLocs.length > 1) locLabel = `Boston, MA + ${extraLocs.length} more areas`;
+
+  // Sort bar
+  const sb = document.createElement('div');
+  sb.className = 'sort-bar';
+  sb.innerHTML = `<div class="sort-count"><strong>${totalListings.toLocaleString()} listings</strong> for "${searchQuery}" near ${locLabel} · <span style="color:var(--muted)">page ${currentPage} of ${totalPages}</span></div>
+    <button class="sort-btn on" onclick="sortTgl(this)">Newest</button>
+    <button class="sort-btn" onclick="sortTgl(this)">Price ↑</button>
+    <button class="sort-btn" onclick="sortTgl(this)">Price ↓</button>
+    <button class="sort-btn" onclick="sortTgl(this)">Distance</button>`;
+  c.appendChild(sb);
+
+  // ── Smart Reach recommendation banner — sticky, revealed after scrolling the page ──
+  if (currentPage === 1 && !nudgeDismissed) {
+    const nudge = document.createElement('div');
+    nudge.className = 'reco-banner';
+    nudge.id = 'mid-nudge';
+    nudge.innerHTML = `
+      <button class="mid-nudge-x" onclick="dismissNudge(event)" aria-label="Dismiss">×</button>
+      <div class="reco-icon">📍</div>
+      <div class="mid-nudge-body">
+        <div class="mid-nudge-title">We found some great options 20 miles from you in New Hampshire</div>
+        <div class="mid-nudge-sub">231 more road bikes under $15k in Manchester &amp; Nashua, NH</div>
+      </div>
+      <button class="mid-nudge-cta" onclick="expandNH()">Expand search →</button>`;
+    c.appendChild(nudge);
+    watchScrollForNudge();
+  }
+
+  // Group header reflects all active areas + the growing count
+  const headerCity = extraLocs.length ? 'Boston + nearby areas' : 'Boston';
+  addCGH(c, headerCity, extraLocs.length ? `${activeLocations.length} locations` : 'MA', '#6B21A8', totalListings, false);
+
+  const grid = document.createElement('div');
+  grid.className = 'results-grid';
+  pageItems.forEach((item, i) => {
+    grid.appendChild(makeRC(item, 'Boston', 'MA', false, i));
+  });
+  c.appendChild(grid);
+
+  // Pagination controls
+  c.appendChild(buildPagination(totalPages));
+}
+
+// Reveal the sticky reco banner once the user scrolls through (near the bottom of) the page
+function watchScrollForNudge() {
+  const main = document.getElementById('results-main');
+  const onScroll = () => {
+    const nudge = document.getElementById('mid-nudge');
+    if (!nudge) { main.removeEventListener('scroll', onScroll); return; }
+    const scrolled = main.scrollTop + main.clientHeight;
+    const nearBottom = scrolled >= main.scrollHeight - 220;
+    if (nearBottom && !nudgeDismissed) {
+      nudge.classList.add('revealed');
+    }
+  };
+  main.addEventListener('scroll', onScroll);
+}
+
+function buildPagination(totalPages) {
+  const wrap = document.createElement('div');
+  wrap.className = 'pagination';
+
+  const prev = document.createElement('button');
+  prev.className = 'pg-btn pg-arrow';
+  prev.innerHTML = '← Prev';
+  prev.disabled = currentPage === 1;
+  prev.onclick = () => gotoPage(currentPage - 1);
+  wrap.appendChild(prev);
+
+  // Page numbers with ellipsis
+  const pages = pageList(currentPage, totalPages);
+  pages.forEach(p => {
+    if (p === '…') {
+      const e = document.createElement('span');
+      e.className = 'pg-ellipsis';
+      e.textContent = '…';
+      wrap.appendChild(e);
+    } else {
+      const b = document.createElement('button');
+      b.className = 'pg-btn' + (p === currentPage ? ' on' : '');
+      b.textContent = p;
+      b.onclick = () => gotoPage(p);
+      wrap.appendChild(b);
+    }
+  });
+
+  const next = document.createElement('button');
+  next.className = 'pg-btn pg-arrow';
+  next.innerHTML = 'Next →';
+  next.disabled = currentPage === totalPages;
+  next.onclick = () => gotoPage(currentPage + 1);
+  wrap.appendChild(next);
+
+  return wrap;
+}
+
+function pageList(cur, total) {
+  const out = [];
+  const add = n => out.push(n);
+  if (total <= 7) {
+    for (let i = 1; i <= total; i++) add(i);
+    return out;
+  }
+  add(1);
+  if (cur > 3) add('…');
+  for (let i = Math.max(2, cur - 1); i <= Math.min(total - 1, cur + 1); i++) add(i);
+  if (cur < total - 2) add('…');
+  add(total);
+  return out;
+}
+
+function gotoPage(p) {
+  currentPage = p;
+  renderResults();
+  document.getElementById('results-main').scrollTop = 0;
+}
+
+function addCGH(c, city, state, color, count, isSR) {
+  const el = document.createElement('div');
+  el.className = 'cgh' + (isSR ? ' sr-zone' : '');
+
+  // The state chip: if it's a "N locations" chip, make it hoverable with a tooltip
+  const isLocChip = /locations?$/.test(state);
+  let stateHtml;
+  if (isLocChip) {
+    const rows = activeLocations.map(loc => {
+      const cy = NEARBY_CITIES.find(c => c.name === loc.name);
+      const cnt = loc.primary ? '1,000' : (cy ? cy.count.toLocaleString() : '14');
+      return `<div class="cgh-tip-row">
+        <span class="ct-pin">📍</span>
+        <span class="ct-name">${loc.name}</span>
+        ${loc.primary ? '<span class="ct-primary">Primary</span>' : ''}
+        <span class="ct-count">${cnt}</span>
+      </div>`;
+    }).join('');
+    stateHtml = `<span class="cgh-state cgh-state-loc" tabindex="0">${state}
+      <span class="cgh-tip">
+        <span class="cgh-tip-hdr">Searching ${activeLocations.length} locations</span>
+        ${rows}
+      </span>
+    </span>`;
+  } else {
+    stateHtml = `<span class="cgh-state">${state}</span>`;
+  }
+
+  el.innerHTML = `<div class="cgh-dot" style="background:${color}"></div>
+    <span class="cgh-city">${city}</span>
+    ${stateHtml}
+    ${isSR ? `<span class="cgh-sr-badge">✦ Smart Reach</span><span class="cgh-dist">~20–70 mi</span>` : ''}
+    <span class="cgh-cnt">${count} listings</span>`;
+  c.appendChild(el);
+}
+
+function makeRC(item, city, state, isSR, i) {
+  const el = document.createElement('div');
+  el.className = 'rc' + (isSR ? ' sr-card' : '');
+  el.style.animationDelay = (i * .04) + 's';
+  el.innerHTML = `
+    <div class="rc-thumb">${item.e}</div>
+    <div class="rc-info">
+      <div class="rc-title">${item.t}</div>
+      <div class="rc-meta">${item.nb} · ${item.time}${isSR ? ` <span class="rc-sr-badge">✦ Smart Reach</span>` : ''}</div>
+    </div>
+    <div class="rc-tags">${item.tags.map(t => `<span class="rc-tag">${t}</span>`).join('')}</div>
+    <div class="rc-right">
+      <span class="rc-price">${item.p}</span>
+      <span class="rc-dist">${item.dist}</span>
+    </div>`;
+  el.onclick = () => openDetail(item, city, state);
+  return el;
+}
+
+function openDetail(item, city, state) {
+  // Title / price
+  document.getElementById('d-title-main').textContent = item.t;
+  document.getElementById('d-price').textContent = item.p;
+  document.getElementById('d-bc-last').textContent = `${item.t.split('—')[0].trim()} — ${item.nb}, ${state}`;
+  document.getElementById('d-thumb').textContent = item.e;
+
+  // Meta chips
+  document.getElementById('d-time').textContent = `Posted ${item.time}`;
+  document.getElementById('d-dist').textContent = item.dist + ' from Boston';
+  document.getElementById('d-loc').textContent = `${item.nb}, ${state}`;
+
+  // Map + contact card distance
+  document.getElementById('d-map-label').textContent = `${item.nb}, ${state}`;
+  document.getElementById('d-away').textContent = item.dist + ' away';
+
+  // Tags as description seed
+  const tagText = item.tags.length ? ` Features: ${item.tags.join(', ')}.` : '';
+  document.getElementById('d-desc').textContent =
+    `Selling my ${item.t.split('—')[0].trim()} in excellent condition. Located in ${item.nb}, ${state}.${tagText} No issues, all original components. Pickup preferred; will consider shipping at buyer's expense.`;
+
+  goTo('detail');
+}
+
+function setDPhoto(emoji, el) {
+  document.getElementById('d-thumb').textContent = emoji;
+  document.querySelectorAll('.d-thumb-strip .d-thumb-item').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+}
+
+function expandNH() {
+  nudgeDismissed = true;
+  nhShown = true;
+  currentPage = 1;
+  addLocation('Manchester, NH');
+  addLocation('Nashua, NH');
+  renderResults();
+}
+
+function dismissNudge(e) {
+  if (e) e.stopPropagation();
+  const n = document.getElementById('mid-nudge');
+  if (!n) { nudgeDismissed = true; return; }
+  n.classList.add('closing');
+  setTimeout(() => { nudgeDismissed = true; n.remove(); }, 350);
+}
+
+// ── LOCATION MODAL ────────────────────────────────
+function openLocModal() {
+  document.getElementById('loc-modal').classList.add('open');
+  renderModalChips();
+  renderModalSuggestions();
+  updateModalCount();
+}
+function closeLocModal() {
+  document.getElementById('loc-modal').classList.remove('open');
+}
+function handleModalOverlay(e) {
+  if (e.target === document.getElementById('loc-modal')) closeLocModal();
+}
+function renderModalChips() {
+  const c = document.getElementById('modal-chips');
+  c.innerHTML = activeLocations.map(loc =>
+    `<div class="loc-chip ${loc.primary ? 'primary' : ''}">
+      ${loc.primary ? '📍' : '📍'} ${loc.name}
+      ${!loc.primary ? `<span class="loc-chip-x" onclick="removeLocation('${loc.name}');renderModalChips();renderModalSuggestions();updateModalCount()">×</span>` : ''}
+    </div>`
+  ).join('');
+}
+function renderModalSuggestions() {
+  const c = document.getElementById('modal-suggestions');
+  c.innerHTML = NEARBY_CITIES.map(city => {
+    const added = activeLocations.some(l => l.name === city.name);
+    return `<div class="loc-sug ${added ? 'added' : ''}" onclick="addLocation('${city.name}');renderModalChips();renderModalSuggestions();updateModalCount()">
+      <span class="loc-sug-icon">📍</span>
+      <span class="loc-sug-name">${city.name}</span>
+      <span class="loc-sug-dist">${city.dist} · ${city.count} bikes</span>
+      <span class="loc-sug-add">${added ? '✓ Added' : '+ Add'}</span>
+    </div>`;
+  }).join('');
+}
+function updateModalCount() {
+  let total = 1000; // Boston base
+  activeLocations.forEach(loc => {
+    if (!loc.primary) {
+      const city = NEARBY_CITIES.find(c => c.name === loc.name);
+      total += city ? city.count : 14; // default bump for typed-in cities
+    }
+  });
+  document.getElementById('modal-count-num').textContent = total.toLocaleString();
+}
+function addLocFromModal() {
+  const v = document.getElementById('modal-loc-inp').value.trim();
+  if (!v) return;
+  addLocation(v);
+  document.getElementById('modal-loc-inp').value = '';
+  renderModalChips();
+  renderModalSuggestions();
+  updateModalCount();
+}
+function applyModal() {
+  closeLocModal();
+  updateLocLabel();
+  currentPage = 1;
+  if (document.getElementById('s-results').classList.contains('active')) {
+    renderResults();
+  } else {
+    goTo('results');
+    renderResults();
+  }
+}
+
+// ── CATEGORY DROPDOWNS ────────────────────────────
+function toggleCatDrop(id, e) {
+  e.stopPropagation();
+  const pill = document.getElementById('pill-' + id);
+  const drop = document.getElementById('drop-' + id);
+  const isOpen = drop.classList.contains('open');
+  document.querySelectorAll('.cat-drop').forEach(d => d.classList.remove('open'));
+  document.querySelectorAll('.cat-pill').forEach(p => p.classList.remove('open'));
+  if (!isOpen) {
+    const rect = pill.getBoundingClientRect();
+    drop.style.top = (rect.bottom + 6) + 'px';
+    drop.style.left = rect.left + 'px';
+    drop.classList.add('open');
+    pill.classList.add('open');
+    const dr = drop.getBoundingClientRect();
+    if (dr.right > window.innerWidth - 12) {
+      drop.style.left = (window.innerWidth - dr.width - 12) + 'px';
+    }
+  }
+}
+
+// ── UTILS ─────────────────────────────────────────
+function sortTgl(el) {
+  el.closest('.sort-bar').querySelectorAll('.sort-btn').forEach(b => b.classList.remove('on'));
+  el.classList.add('on');
+}
+function soloSF(el) {
+  el.closest('.sidebar').querySelectorAll('.sf-opt').forEach(o => {
+    if (o.parentElement === el.parentElement) o.classList.remove('on');
+  });
+  el.classList.add('on');
+}
+
+// Close all dropdowns on outside click
+document.addEventListener('click', () => {
+  closeHomeLocDrop();
+  closeResLocDrop();
+  document.querySelectorAll('.cat-drop').forEach(d => d.classList.remove('open'));
+  document.querySelectorAll('.cat-pill').forEach(p => p.classList.remove('open'));
+});
+
+// ── INIT ──────────────────────────────────────────
+renderResLocItems('');
+</script>
+</body>
+</html>
